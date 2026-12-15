@@ -3,6 +3,15 @@
 All notable changes to the DÉCADA OUSADA platform.
 Format: `MAJOR.MINOR.PATCH` (see `BLUEPRINT.md#versioning`).
 
+## [0.22.1]: 2026-12-15
+
+### Security
+
+- `next` and `eslint-config-next` 16.4.0 to 16.4.6, `zod` to 4.6.7, and the
+  transitive `cross-spawn` and `minimatch`, to close the published
+  advisories (two critical ones in Next.js). `npm audit` reports 0
+  vulnerabilities. No change to pages or behaviour.
+
 ## [0.22.0]: 2026-10-20
 
 ### Changed
