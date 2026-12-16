@@ -2,9 +2,12 @@ import { Suspense } from "react";
 
 import { RegionSwitch } from "@/components/layout/region-switch";
 import { RacIntro } from "@/components/rentacar/rac-intro";
+import { ClosingCta } from "@/components/shared/closing-cta";
+import { FaqPreview, pickFaqs } from "@/components/shared/faq";
 import { Hero } from "@/components/shared/hero";
 import { HeroSearch } from "@/components/shared/hero-search";
 import { InstagramFeed } from "@/components/shared/instagram";
+import { MobileQuickBar } from "@/components/shared/mobile-quick-bar";
 import { PageSkeleton } from "@/components/shared/page-header";
 import { Partners } from "@/components/shared/partners";
 import { PickupPoints } from "@/components/shared/pickup-points";
@@ -30,6 +33,14 @@ const HOME_COPY: Record<Region, { title: string; description: string }> = {
     description: "Rent a Car ao dia e viaturas TVDE à semana nos Açores.",
   },
 };
+
+/** Perguntas da pré-visualização: duas de Rent a Car e duas de TVDE, todas com resposta. */
+const HOME_FAQS = [
+  "A reserva fica logo confirmada?",
+  "Posso cancelar a reserva?",
+  "Quanto pago para reservar uma viatura TVDE?",
+  "O pagamento do sinal garante a aprovação?",
+];
 
 // Suspense: se o WeGest falhar no build, o conteúdo é gerado no pedido (ver catalog() em services/wegest)
 export default function HomePage({ params }: PageProps<"/[region]">) {
@@ -115,11 +126,18 @@ async function HomeContent({ params }: { params: PageProps<"/[region]">["params"
       {/* Parceiros oficiais da empresa (lista da equipa, DECISIONS.md 2026-12-15) */}
       <Partners />
 
+      {/* Localizações (SEO regional, doc §109): só os pontos que a API devolve */}
+      <PickupPoints title={region === "azores" ? "Pontos de levantamento nos Açores" : "Pontos de levantamento"} locations={locations} />
+
       {/* Instagram: últimas publicações de @decada_ousada (pedido da equipa, DECISIONS.md 2026-10-12) */}
       <InstagramFeed />
 
-      {/* Localizações (SEO regional, doc §109): só os pontos que a API devolve */}
-      <PickupPoints title={region === "azores" ? "Pontos de levantamento nos Açores" : "Pontos de levantamento"} locations={locations} />
+      {/* Pré-visualização da FAQ: só perguntas já respondidas (mockup de lançamento, DECISIONS.md 2026-12-16) */}
+      <FaqPreview items={pickFaqs(region, HOME_FAQS)} />
+
+      {/* Faixa final com os dois serviços, e os mesmos atalhos fixos em telemóvel */}
+      <ClosingCta />
+      <MobileQuickBar />
     </>
   );
 }

@@ -7,6 +7,13 @@ Format: `MAJOR.MINOR.PATCH` (see `BLUEPRINT.md#versioning`).
 
 ### Added
 
+- Footer legal row on both regions: Livro de Reclamações, dispute resolution
+  and company details (pending until the team sends them).
+- Terms page split into anchored sections ready for the final text, with the
+  confirmed TVDE deposit rule and the official complaint and consumer links.
+- FAQ structured data (FAQPage) on the FAQ page.
+- Homepage: FAQ preview, closing band with both services and a mobile
+  shortcuts bar after the hero. Rent a Car page: Rent a Car FAQ preview.
 - "Parceiros oficiais" section on the homepage and on /motoristas, with the
   eight partners given by the team, in light cards with the official logos.
   The white BV Seguros logo in the strip was made from the official colour file.

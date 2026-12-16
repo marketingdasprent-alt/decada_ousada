@@ -1438,3 +1438,43 @@ Project rule (homepage strip).
 DATE:
 2026-12-16
 ```
+
+---
+
+```
+DECISION:
+Launch phase 1 (from the launch mockup and prompt of 2026-12-16):
+- Footer legal row on both regions: link to the Livro de Reclamações
+  Eletrónico, "Resolução de litígios" (to /termos#litigios), and the company
+  name, NIF and seat, shown as pending until the team sends them
+  (src/domain/legal).
+- /termos split into anchored sections (Rent a Car, TVDE, Pagamentos,
+  Reclamações e resolução de litígios, Lei aplicável). Only confirmed facts
+  are written (TVDE deposit of TVDE_RESERVATION_FEE, discounted from the
+  caution, not an approval; official links to the complaints book and the
+  consumer portal). Every other topic shows <Pending>. Still noindex.
+- FAQ content moved to src/components/shared/faq.tsx as the single source.
+  The FAQ page now outputs FAQPage JSON-LD with the plain-text answers only.
+- Homepage: pickup points before Instagram, a 4-question FAQ preview (only
+  answered questions), a closing brand band with both services, and a mobile
+  shortcuts bar (Rent a Car / TVDE) after the hero, above the cookie banner
+  and the iPhone safe area (token --layout-quick-bar).
+- /rent-a-car: 4-question Rent a Car FAQ preview.
+
+REASON:
+Team approved the launch prompt ("pode fazer"). Legal row is required for
+consumer sales in Portugal; the rest follows the mockup. No content invented.
+
+SCOPE:
+src/components/layout/site-footer.tsx, src/domain/legal,
+src/app/[region]/termos, src/app/[region]/perguntas-frequentes,
+src/components/shared/{faq,closing-cta,mobile-quick-bar}.tsx,
+src/app/[region]/page.tsx, src/app/[region]/rent-a-car/page.tsx,
+src/app/globals.css, src/styles/tokens.css.
+
+LEVEL:
+Project rule (launch content structure).
+
+DATE:
+2026-12-16
+```
