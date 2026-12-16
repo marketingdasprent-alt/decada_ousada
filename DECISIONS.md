@@ -1391,6 +1391,17 @@ DATE:
 2026-12-16
 ```
 
+## Cloudflare migration test (2026-12-16)
+
+The separate `feat/cloudflare` working tree tests OpenNext on Workers.
+`@opennextjs/cloudflare` and `wrangler` provide the adapter and deployment
+tooling; Next.js and its ESLint configuration were updated to 16.5.2 for
+adapter compatibility. The test uses Cloudflare KV for incremental and tag
+cache and does not use R2. The requested Supabase bucket has not been wired
+to that cache and needs a separately validated implementation. This is not
+approval to switch production DNS or retire Vercel. See
+`docs/deploy-cloudflare.md` for test configuration and outstanding checks.
+
 ---
 
 ```
