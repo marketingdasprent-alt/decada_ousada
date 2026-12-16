@@ -32,6 +32,7 @@
   --color-surface-alt: var(--color-neutral-50);
   --color-surface-sunken: var(--color-neutral-100);
   --color-surface-dark: var(--color-neutral-900);
+  --color-surface-dark-raised: var(--color-neutral-800); /* faixa de parceiros, junto à navbar */
   --color-border: var(--color-neutral-200);
   --color-border-strong: var(--color-neutral-300);
   /* Contorno de campos de formulário: 3,47:1 com branco, 3,21:1 com o fundo (WCAG 1.4.11) */
@@ -237,6 +238,7 @@
   --layout-field-short: 10rem; /* short inputs: CVV, card expiry, postal code */
   --layout-tap: 2.75rem;       /* minimum touch target (44 px, docs/accessibility.md) */
   --layout-hero-form: 27rem;   /* search card on the right of the hero */
+  --layout-hero-form-wide: 35rem; /* same card on low laptop screens (xl-low) */
   --layout-action-bar: 9rem;   /* room for a fixed bottom action bar (mobile checkout) */
   --aspect-vehicle: 5 / 3;     /* vehicle photo / illustration ratio */
 }

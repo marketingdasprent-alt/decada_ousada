@@ -6,6 +6,8 @@ import { Hero } from "@/components/shared/hero";
 import { HeroSearch } from "@/components/shared/hero-search";
 import { InstagramFeed } from "@/components/shared/instagram";
 import { PageSkeleton } from "@/components/shared/page-header";
+import { Partners } from "@/components/shared/partners";
+import { PartnersStrip } from "@/components/shared/partners-strip";
 import { PickupPoints } from "@/components/shared/pickup-points";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { Testimonials } from "@/components/shared/testimonials";
@@ -51,9 +53,12 @@ async function HomeContent({ params }: { params: PageProps<"/[region]">["params"
 
   return (
     <>
+      <PartnersStrip />
+
       {/* Hero: foto da região, a pesquisa com um separador por serviço (doc §7: os dois com o mesmo peso) */}
       <Hero
         region={region}
+        dense
         // A foto de Rent a Car fica na secção Rent a Car, logo abaixo (sem a repetir aqui)
         images={[REGION_IMAGERY[region].home, REGION_IMAGERY[region].tvde]}
         title={HOME_COPY[region].title}
@@ -107,6 +112,9 @@ async function HomeContent({ params }: { params: PageProps<"/[region]">["params"
       >
         <TvdeHighlights region={region} />
       </TvdeProcess>
+
+      {/* Parceiros oficiais da empresa (lista da equipa, DECISIONS.md 2026-12-15) */}
+      <Partners />
 
       {/* Instagram: últimas publicações de @decada_ousada (pedido da equipa, DECISIONS.md 2026-10-12) */}
       <InstagramFeed />

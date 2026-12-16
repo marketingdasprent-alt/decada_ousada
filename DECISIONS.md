@@ -1293,3 +1293,126 @@ Project rule (account area).
 DATE:
 2026-10-20
 ```
+
+---
+
+```
+DECISION:
+Official partners ("Parceiros oficiais") in two places, from one list in
+src/domain/partners, the same in both regions:
+1. A static strip between the header and the homepage hero. It stays in the
+   page flow (not sticky), with no marquee, carousel or controls. One line
+   from lg, a four-column grid below.
+2. A section of light cards on the homepage, between TVDE and Instagram, and
+   on /motoristas, before the benefits.
+A partner without an official logo file shows its name as text; no logo is
+redrawn, taken from the web or copied from the mockups. The strip uses the
+version for dark backgrounds (logoOnDark), the cards the one for light (logo).
+
+The homepage search card is denser from lg (Hero and RentACarSearchForm
+`dense`), and the return checkbox and location share a row. Two height
+variants were added: lg-short (under 800 px) and xl-low (under 712 px: wider
+card, --layout-hero-form-wide, with dates and times in one row). Mobile and
+the other pages keep their spacing.
+
+CONTENT CONFIRMED BY THE TEAM (Luiz, 2026-12-15): Razão Dinâmica, Useful Car
+(replaced by BV Seguros on 2026-12-16), Use Auto, BP, Repsol, Santander, Uber,
+Bolt. What each partner provides, its
+region and its link were not given, so the page does not state them.
+
+REASON:
+Team request and approved mockups. The mockup's "A nossa rede" eyebrow was
+left out: the design system has no eyebrows above headings. The main button
+ended at about 900 px, below the first screen on most laptops.
+
+SCOPE:
+src/domain/partners, src/components/shared/partners.tsx, hero.tsx and
+hero-search.tsx, src/components/rentacar/search-form.tsx,
+src/styles/tailwind.css and tokens.css, src/app/[region]/page.tsx,
+src/app/[region]/motoristas/page.tsx.
+
+LEVEL:
+Project rule (partners content, homepage hero).
+
+DATE:
+2026-12-15
+```
+
+---
+
+```
+DECISION:
+Visual finish of the official partners (replaces, in the 2026-12-15 entry, the
+"no logo from the web" rule and the eyebrow omission).
+1. Official logo files in public/brand/parceiros, shown uncropped and
+   undistorted. Each logo has its own display size in src/domain/partners, so
+   the marks have a similar visual weight.
+2. The section has its own heading: a short brand-colour line with
+   "A nossa rede", then the title at h1 size. This is the only eyebrow above a
+   heading on the site.
+3. The strip is 52 px from lg, on the new token --color-surface-dark-raised
+   (panel-dark-raised), one step lighter than the header.
+
+LOGO SOURCES (2026-12-16):
+- Uber: brand.uber.com. Black SVG from the portal; the white one is the same
+  file with a white fill, checked against the portal's Uber_Logo_White_RGB.
+- Bolt: press kit linked from bolt.eu/company/media (green and white PNG).
+- BP: bp.com/pt_pt header SVG, the same file on light and dark.
+- Repsol: repsol.pt SVG. No public version for dark backgrounds was found. At
+  Luiz's request, the strip uses the same file with the wordmark in white. NOT
+  an official file; replace it when the brand sends one.
+- Santander: santander.pt SVG, red and white.
+- Razão Dinâmica: razaodinamica.pt and the company's site repository. The
+  light grey background of the colour PNG was made transparent. The strip uses
+  the rebuilt compact horizontal SVG for dark backgrounds (2026-12-16, RD-ERP,
+  04_DESIGN_SYSTEM/LOGO/logo-rd-compacta-cor-fundo-escuro.svg, unchanged).
+- Use Auto: useauto.pt and the company's site repository.
+- BV Seguros (insurance broker, replaces Useful Car at Luiz's request,
+  2026-12-16): bvseguros.pt, colour PNG, file unchanged. No public version for
+  dark backgrounds was found. With Luiz's approval, the strip uses a white
+  version made from that PNG: same shield and wordmark, placed side by side,
+  without the tagline. NOT an official file; replace it when the brand sends one.
+
+OPEN:
+Permission to show each brand as a partner. Bolt asks for authorisation and
+for a trademark notice next to its logo (bolt.eu/pt-pt/company/brand).
+
+REASON:
+Approved mockup and team request: text names looked like a second menu.
+
+SCOPE:
+src/domain/partners, src/components/shared/partners.tsx, public/brand/parceiros,
+src/styles/tokens.css and tailwind.css.
+
+LEVEL:
+Component exception (eyebrow), project rule (partner logos).
+
+DATE:
+2026-12-16
+```
+
+---
+
+```
+DECISION:
+Partners, third revision (replaces "static strip" and "no marquee" in the two
+entries above):
+1. The homepage strip loops on its own through the existing Marquee, which
+   gains `paused` and `scrollBoost`. No visible title; the section keeps an
+   accessible name. A small pause button stays, because motion that starts on
+   its own and lasts over 5 s needs one (WCAG 2.2.2), as in the hero photos.
+2. The cards show only the logo; the name is the image's alternative text.
+
+REASON:
+Request by Luiz after reviewing the local version.
+
+SCOPE:
+src/components/shared/partners-strip.tsx and partners.tsx,
+src/components/drivers/marquee.tsx, src/domain/partners.
+
+LEVEL:
+Project rule (homepage strip).
+
+DATE:
+2026-12-16
+```

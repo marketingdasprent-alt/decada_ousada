@@ -3,6 +3,23 @@
 All notable changes to the DÉCADA OUSADA platform.
 Format: `MAJOR.MINOR.PATCH` (see `BLUEPRINT.md#versioning`).
 
+## [Unreleased]
+
+### Added
+
+- "Parceiros oficiais" section on the homepage and on /motoristas, with the
+  eight partners given by the team, in light cards with the official logos.
+  The white BV Seguros logo in the strip was made from the official colour file.
+- Moving strip of partner logos between the header and the homepage hero, from
+  the same list: loops on its own, pauses on hover and with a button, stands
+  still with reduced motion. It scrolls away with the page.
+
+### Changed
+
+- Homepage hero on desktop: less vertical space around and inside the search
+  card, so the main button fits the first screen. Fields, options and
+  validation are the same.
+
 ## [0.22.1]: 2026-12-15
 
 ### Security
