@@ -10,6 +10,7 @@
   --color-panel-alt: var(--color-surface-alt);
   --color-panel-sunken: var(--color-surface-sunken);
   --color-panel-dark: var(--color-surface-dark);
+  --color-panel-dark-raised: var(--color-surface-dark-raised);
   --color-overlay: var(--color-scrim);
   --color-line: var(--color-border);
   --color-line-strong: var(--color-border-strong);
@@ -83,6 +84,11 @@
   --breakpoint-2xl: 96rem;
 }
 
+/* Portátil com pouca altura: compacta a pesquisa da hero para o botão caber no primeiro ecrã */
+@custom-variant lg-short (@media (width >= 64rem) and (height < 50rem));
+/* Ainda mais baixo (1366x768 com as barras do browser): cartão largo, datas e horas numa linha */
+@custom-variant xl-low (@media (width >= 80rem) and (height < 44.5rem));
+
 /* Recurring layouts: named utilities instead of arbitrary grid values */
 @utility grid-main-aside {
   grid-template-columns: minmax(0, 1fr) var(--layout-aside);
@@ -101,6 +107,10 @@
 }
 @utility grid-search-bar {
   grid-template-columns: 1.4fr 1fr 0.75fr 1fr 0.75fr auto;
+}
+/* Datas e horas numa linha, no cartão largo da hero: a data precisa de mais espaço (ícone) */
+@utility grid-search-dates {
+  grid-template-columns: 1.4fr 1fr 1.4fr 1fr;
 }
 @utility grid-date-time {
   grid-template-columns: minmax(0, 1fr) 7.5rem;
@@ -155,6 +165,9 @@
 /* Hero: texto à esquerda, formulário de pesquisa à direita (a partir de lg) */
 @utility grid-hero {
   grid-template-columns: minmax(0, 1fr) var(--layout-hero-form);
+}
+@utility hero-form-wide {
+  --layout-hero-form: var(--layout-hero-form-wide);
 }
 
 /*

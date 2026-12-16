@@ -25,6 +25,7 @@ export function Hero({
   side,
   children,
   size = "large",
+  dense,
 }: {
   region: Region;
   images: HeroImage[];
@@ -38,9 +39,11 @@ export function Hero({
   /** Por baixo do texto, na coluna da esquerda. */
   children?: ReactNode;
   size?: "large" | "medium";
+  /** Desktop: menos margem vertical, para o botão da pesquisa caber no primeiro ecrã. */
+  dense?: boolean;
 }) {
   return (
-    <Section variant={size === "large" ? "spacious" : "normal"} className="relative isolate overflow-hidden bg-panel-dark text-on-dark">
+    <Section variant={size === "large" ? "spacious" : "normal"} className={cn("relative isolate overflow-hidden bg-panel-dark text-on-dark", dense && "lg:pt-3 lg:pb-16 xl-low:hero-form-wide")}>
       <HeroBackground images={images} />
       <div className="hero-veil absolute inset-0 -z-10" aria-hidden />
       <RegionLines region={region} className="absolute -bottom-6 -left-10 -z-10 hidden w-130 opacity-70 lg:block" />

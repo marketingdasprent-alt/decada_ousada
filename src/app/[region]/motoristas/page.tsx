@@ -12,6 +12,7 @@ import { Marquee } from "@/components/drivers/marquee";
 import { CoverPhoto } from "@/components/shared/cover-photo";
 import { InstagramFeed } from "@/components/shared/instagram";
 import { PageSkeleton } from "@/components/shared/page-header";
+import { Partners } from "@/components/shared/partners";
 import { Testimonials } from "@/components/shared/testimonials";
 import { ButtonLink, buttonClass, Container, Section, SectionHeading } from "@/components/shared/ui";
 import { VehicleCard } from "@/components/vehicles/vehicle-card";
@@ -158,6 +159,8 @@ async function DriversContent({ params }: { params: PageProps<"/[region]/motoris
           ))}
         </Marquee>
       )}
+
+      <Partners />
 
       {/* Benefícios: texto à esquerda, foto a ocupar a coluna da direita */}
       <Section>

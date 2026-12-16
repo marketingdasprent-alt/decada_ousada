@@ -52,6 +52,7 @@ export function RentACarSearchForm({
   submitLabel = "Pesquisar",
   initialFamily = "passenger",
   initialError,
+  dense,
 }: {
   locations: Location[];
   initial?: Partial<SearchValues>;
@@ -70,6 +71,8 @@ export function RentACarSearchForm({
   initialFamily?: VehicleFamily;
   /** Erro que a API devolveu para esta pesquisa (ex.: 400 PERIODO_INVALIDO), mostrado no formulário. */
   initialError?: string;
+  /** Cartão da hero da página inicial: em desktop, menos espaço entre campos (os campos são os mesmos). */
+  dense?: boolean;
 }) {
   // Com um erro da API, o formulário abre já em mobile: a mensagem fica à vista
   const [expanded, setExpanded] = useState(!!initialError);
@@ -123,6 +126,8 @@ export function RentACarSearchForm({
 
   const bar = variant === "bar";
   const stack = variant === "stack";
+  const label = dense ? "lg:mb-1" : undefined;
+  const control = dense ? "lg-short:h-10" : undefined;
   const cardLike = variant === "card" || variant === "embedded";
 
   const toggle = collapsible && !expanded && (
@@ -135,13 +140,13 @@ export function RentACarSearchForm({
     <>
     {toggle}
     <form onSubmit={submit} noValidate className={cn(collapsible && !expanded && "hidden md:block", variant === "card" && "rounded-panel bg-panel p-5 shadow-floating sm:p-6")} aria-label="Pesquisar viaturas Rent a Car">
-      <fieldset className="mb-4">
-        <legend className="mb-2 text-body-small font-semibold">Que tipo de viatura pretende?</legend>
+      <fieldset className={cn("mb-4", dense && "lg:mb-3")}>
+        <legend className={cn("mb-2 text-body-small font-semibold", label)}>Que tipo de viatura pretende?</legend>
         <div className={cn("grid grid-cols-2 gap-2", !stack && "sm:max-w-sm")}>
           {FAMILY_OPTIONS.map(({ value, label, hint, icon: Icon }) => (
             <label
               key={value}
-              className="flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line-control bg-panel px-3 py-2 text-body-small transition-colors hover:border-copy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-on-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus"
+              className={cn("flex min-h-11 cursor-pointer items-center gap-2 rounded-control border border-line-control bg-panel px-3 py-2 text-body-small transition-colors hover:border-copy has-[:checked]:border-brand has-[:checked]:bg-brand has-[:checked]:text-on-brand has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus", dense && "lg-short:min-h-10")}
             >
               <input type="radio" name={`${id}-family`} value={value} checked={family === value} onChange={() => setFamily(value)} className="sr-only" />
               <Icon className="size-5 shrink-0" aria-hidden />
@@ -152,32 +157,32 @@ export function RentACarSearchForm({
         </div>
       </fieldset>
 
-      <div className={cn("grid gap-4", bar ? "sm:grid-cols-2 lg:grid-search-bar lg:items-end" : stack ? "grid-cols-2" : "sm:grid-cols-2 lg:grid-search")}>
-        <div className={cn(stack ? "col-span-2" : "sm:col-span-2 lg:col-span-1")}>
-          <Label htmlFor={`${id}-pl`}>Local de levantamento</Label>
-          <Select id={`${id}-pl`} value={values.pickupLocationId} onChange={(e) => set({ pickupLocationId: e.target.value })}>
+      <div className={cn("grid gap-4", dense && "lg:gap-y-3", bar ? "sm:grid-cols-2 lg:grid-search-bar lg:items-end" : stack ? cn("grid-cols-2", dense && "xl-low:grid-search-dates xl-low:gap-x-2") : "sm:grid-cols-2 lg:grid-search")}>
+        <div className={cn(stack ? cn("col-span-2", dense && "xl-low:col-span-4") : "sm:col-span-2 lg:col-span-1")}>
+          <Label htmlFor={`${id}-pl`} className={label}>Local de levantamento</Label>
+          <Select id={`${id}-pl`} className={control} value={values.pickupLocationId} onChange={(e) => set({ pickupLocationId: e.target.value })}>
             {pickupLocations.map((l) => (
               <option key={l.id} value={l.id}>{l.name}</option>
             ))}
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${id}-pd`}>Levantamento</Label>
-          <Input id={`${id}-pd`} type="date" min={today} max={maxPickupDate || undefined} value={values.pickupDate} onChange={(e) => set({ pickupDate: e.target.value })} required />
+          <Label htmlFor={`${id}-pd`} className={label}>Levantamento</Label>
+          <Input id={`${id}-pd`} className={control} type="date" min={today} max={maxPickupDate || undefined} value={values.pickupDate} onChange={(e) => set({ pickupDate: e.target.value })} required />
         </div>
         <div>
-          <Label htmlFor={`${id}-pt`}>Hora</Label>
-          <Select id={`${id}-pt`} value={values.pickupTime} onChange={(e) => set({ pickupTime: e.target.value })}>
+          <Label htmlFor={`${id}-pt`} className={label}>Hora</Label>
+          <Select id={`${id}-pt`} className={control} value={values.pickupTime} onChange={(e) => set({ pickupTime: e.target.value })}>
             {TIME_SLOTS.map((t) => <option key={t}>{t}</option>)}
           </Select>
         </div>
         <div>
-          <Label htmlFor={`${id}-rd`}>Devolução</Label>
-          <Input id={`${id}-rd`} type="date" min={values.pickupDate || today} value={values.returnDate} onChange={(e) => set({ returnDate: e.target.value })} required />
+          <Label htmlFor={`${id}-rd`} className={label}>Devolução</Label>
+          <Input id={`${id}-rd`} className={control} type="date" min={values.pickupDate || today} value={values.returnDate} onChange={(e) => set({ returnDate: e.target.value })} required />
         </div>
         <div>
-          <Label htmlFor={`${id}-rt`}>Hora</Label>
-          <Select id={`${id}-rt`} value={values.returnTime} onChange={(e) => set({ returnTime: e.target.value })}>
+          <Label htmlFor={`${id}-rt`} className={label}>Hora</Label>
+          <Select id={`${id}-rt`} className={control} value={values.returnTime} onChange={(e) => set({ returnTime: e.target.value })}>
             {TIME_SLOTS.map((t) => <option key={t}>{t}</option>)}
           </Select>
         </div>
@@ -188,15 +193,16 @@ export function RentACarSearchForm({
         )}
       </div>
 
-      <div className={cn("mt-4 flex flex-col gap-4", cardLike && "sm:flex-row sm:items-end sm:justify-between")}>
-        <div className={cn("flex flex-col gap-3", !stack && "sm:flex-row sm:items-center sm:gap-6")}>
+      <div className={cn("mt-4 flex flex-col gap-4", dense && "lg:mt-3 lg:gap-3", cardLike && "sm:flex-row sm:items-end sm:justify-between")}>
+        <div className={cn("flex flex-col gap-3", dense && "lg:flex-row lg:items-center lg:justify-between", !stack && "sm:flex-row sm:items-center sm:gap-6")}>
           <Checkbox label="Devolver no mesmo local" checked={sameReturn} onChange={(e) => setSameReturn(e.target.checked)} />
           {/* Sempre visível (o formulário não muda de altura ao marcar): com "mesmo local",
               fica desativado e mostra o local de levantamento */}
-          <div className="min-w-56">
+          <div className={cn("min-w-56", dense && "lg:min-w-0 lg:flex-1")}>
             <Label htmlFor={`${id}-rl`} className="sr-only">Local de devolução</Label>
             <Select
               id={`${id}-rl`}
+              className={control}
               value={sameReturn ? values.pickupLocationId : values.returnLocationId}
               onChange={(e) => set({ returnLocationId: e.target.value })}
               disabled={sameReturn}
@@ -209,7 +215,7 @@ export function RentACarSearchForm({
           </div>
         </div>
         {!bar && (
-          <Button type="submit" size="lg" className={cn("w-full", !stack && "sm:w-auto")}>
+          <Button type="submit" size="lg" className={cn("w-full", dense && "lg-short:h-11", !stack && "sm:w-auto")}>
             <Search className="size-4" aria-hidden /> {submitLabel}
           </Button>
         )}

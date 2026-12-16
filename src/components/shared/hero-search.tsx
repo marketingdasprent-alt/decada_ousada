@@ -54,9 +54,9 @@ const TVDE_STEPS = [
 
 function TvdeSteps({ className }: { className?: string }) {
   return (
-    <div className={cn("rounded-card bg-panel-alt p-4", className)}>
+    <div className={cn("rounded-card bg-panel-alt p-4 lg:p-3", className)}>
       <p className="text-body-small font-semibold">Como funciona</p>
-      <ol className="mt-3 space-y-3">
+      <ol className="mt-3 space-y-3 lg:mt-2 lg:space-y-2">
         {TVDE_STEPS.map((step, i) => (
           <li key={step} className="flex gap-3 text-body-small text-copy-secondary">
             <span className="flex size-6 shrink-0 items-center justify-center rounded-pill bg-panel-dark text-caption font-bold text-on-dark" aria-hidden>
@@ -66,14 +66,14 @@ function TvdeSteps({ className }: { className?: string }) {
           </li>
         ))}
       </ol>
-      <p className="mt-4 border-t border-line pt-3 text-caption text-copy-muted">O sinal reserva a viatura. A aprovação depende da análise da candidatura.</p>
+      <p className="mt-4 border-t border-line pt-3 text-caption lg:mt-2 lg:pt-2 text-copy-muted">O sinal reserva a viatura. A aprovação depende da análise da candidatura.</p>
     </div>
   );
 }
 
-function ProductForm({ product, racLocations, tvdeLocations, className }: { product: Product; racLocations: Location[]; tvdeLocations: Location[]; className?: string }) {
+function ProductForm({ product, racLocations, tvdeLocations, className, dense }: { product: Product; racLocations: Location[]; tvdeLocations: Location[]; className?: string; dense?: boolean }) {
   return product === "rentacar" ? (
-    <RentACarSearchForm locations={racLocations} variant="stack" submitLabel={SERVICE.rentacar.cta} />
+    <RentACarSearchForm locations={racLocations} variant="stack" dense={dense} submitLabel={SERVICE.rentacar.cta} />
   ) : (
     <TvdeSearchForm locations={tvdeLocations} layout="stack" className={className} />
   );
@@ -124,11 +124,11 @@ export function HeroSearch({ racLocations, tvdeLocations, only }: { racLocations
 
   return (
     <div className="overflow-hidden rounded-panel bg-panel text-copy shadow-overlay">
-      <div className="px-5 pt-5">
+      <div className="px-5 pt-5 lg:flex lg:items-baseline lg:justify-between lg:pt-3">
         <h2 className="font-bold">Pesquisar disponibilidade</h2>
         <p className="text-body-small text-copy-muted">Escolha o serviço:</p>
       </div>
-      <div role="tablist" aria-label="Serviço" className="mt-3 grid grid-cols-2 gap-2 px-5" onKeyDown={onKeyDown}>
+      <div role="tablist" aria-label="Serviço" className="mt-3 grid grid-cols-2 gap-2 px-5 lg:mt-2" onKeyDown={onKeyDown}>
         {products.map((p) => {
           const selected = active === p;
           return (
@@ -143,7 +143,7 @@ export function HeroSearch({ racLocations, tvdeLocations, only }: { racLocations
               tabIndex={selected ? 0 : -1}
               onClick={() => setActive(p)}
               className={cn(
-                "flex min-h-14 flex-col items-start justify-center rounded-card border-2 px-4 py-2 text-left transition-colors",
+                "flex min-h-14 flex-col items-start justify-center rounded-card border-2 px-4 py-2 text-left transition-colors lg:min-h-12 lg:py-1",
                 selected ? cn(ACCENT[p].on, "border-transparent") : "border-line bg-panel-alt text-copy-secondary hover:border-copy/30 hover:text-copy",
               )}
             >
@@ -161,13 +161,13 @@ export function HeroSearch({ racLocations, tvdeLocations, only }: { racLocations
             id={`${id}-panel-${p}`}
             aria-labelledby={`${id}-tab-${p}`}
             inert={active !== p}
-            className={cn("col-start-1 row-start-1 flex flex-col gap-4 p-5", active !== p && "invisible")}
+            className={cn("col-start-1 row-start-1 flex flex-col gap-4 p-5 lg:gap-3 lg:py-3", active !== p && "invisible")}
           >
             <ServiceIntro product={p} />
             {/* O painel TVDE (só o local) é mais curto que o Rent a Car: os passos ficam no
                 tamanho natural e a pesquisa desce para o fundo, com o botão no sítio do outro */}
             {p === "tvde" && <TvdeSteps />}
-            <ProductForm product={p} racLocations={racLocations} tvdeLocations={tvdeLocations} className={p === "tvde" ? "mt-auto" : undefined} />
+            <ProductForm product={p} racLocations={racLocations} tvdeLocations={tvdeLocations} className={p === "tvde" ? "mt-auto" : undefined} dense />
           </div>
         ))}
       </div>
