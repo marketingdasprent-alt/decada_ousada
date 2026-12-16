@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { FaqPreview, pickFaqs } from "@/components/shared/faq";
 import { Hero } from "@/components/shared/hero";
 import { HeroSearch } from "@/components/shared/hero-search";
 import { PageSkeleton } from "@/components/shared/page-header";
@@ -19,6 +20,8 @@ export const metadata: Metadata = {
  * Entrada do Rent a Car: a pesquisa (local, datas e horas) é o primeiro passo, como nas
  * rent-a-car de referência. O catálogo de modelos fica na página Frota.
  */
+const RAC_FAQS = ["A reserva fica logo confirmada?", "Posso devolver a viatura noutro local?", "O que é a franquia?", "Posso cancelar a reserva?"];
+
 // Suspense: se o WeGest falhar no build, o conteúdo é gerado no pedido (ver catalog() em services/wegest)
 export default function RentACarPage({ params }: PageProps<"/[region]/rent-a-car">) {
   return (
@@ -50,6 +53,9 @@ async function RentACarContent({ params }: { params: PageProps<"/[region]/rent-a
       </Container></Section>
 
       <PickupPoints title="Os nossos balcões" locations={locations} />
+
+      {/* Dúvidas de Rent a Car antes de reservar (mockup de lançamento, DECISIONS.md 2026-12-16) */}
+      <FaqPreview title="Dúvidas sobre Rent a Car" items={pickFaqs(region, RAC_FAQS)} />
     </>
   );
 }

@@ -42,6 +42,19 @@
     }
   }
 
+  /* Barra de atalhos em telemóvel (homepage): mesmo encaixe que a barra de ação, mais a zona
+     segura do iPhone; a partir de md a barra não existe e o espaço também não */
+  [data-quick-bar] {
+    bottom: var(--consent-banner-h, 0px);
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  body:has([data-quick-bar]) {
+    padding-bottom: calc(var(--layout-quick-bar) + env(safe-area-inset-bottom, 0px) + var(--consent-banner-h, 0px));
+    @media (width >= 48rem) {
+      padding-bottom: var(--consent-banner-h, 0px);
+    }
+  }
+
   /* Sem palavras órfãs: títulos com linhas equilibradas, parágrafos sem uma palavra
      sozinha na última linha */
   h1, h2, h3, h4, .display {

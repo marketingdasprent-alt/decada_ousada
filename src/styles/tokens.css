@@ -240,6 +240,7 @@
   --layout-hero-form: 27rem;   /* search card on the right of the hero */
   --layout-hero-form-wide: 35rem; /* same card on low laptop screens (xl-low) */
   --layout-action-bar: 9rem;   /* room for a fixed bottom action bar (mobile checkout) */
+  --layout-quick-bar: 4.25rem; /* room for the mobile shortcuts bar (homepage) */
   --aspect-vehicle: 5 / 3;     /* vehicle photo / illustration ratio */
 }
 
