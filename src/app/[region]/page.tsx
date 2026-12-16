@@ -7,7 +7,6 @@ import { HeroSearch } from "@/components/shared/hero-search";
 import { InstagramFeed } from "@/components/shared/instagram";
 import { PageSkeleton } from "@/components/shared/page-header";
 import { Partners } from "@/components/shared/partners";
-import { PartnersStrip } from "@/components/shared/partners-strip";
 import { PickupPoints } from "@/components/shared/pickup-points";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { Testimonials } from "@/components/shared/testimonials";
@@ -53,7 +52,7 @@ async function HomeContent({ params }: { params: PageProps<"/[region]">["params"
 
   return (
     <>
-      <PartnersStrip />
+      {/* Faixa de parceiros oculta por agora, a pedido da equipa (DECISIONS.md 2026-12-16); ficam só os cartões abaixo */}
 
       {/* Hero: foto da região, a pesquisa com um separador por serviço (doc §7: os dois com o mesmo peso) */}
       <Hero

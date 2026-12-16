@@ -1416,3 +1416,25 @@ Project rule (homepage strip).
 DATE:
 2026-12-16
 ```
+
+---
+
+```
+DECISION:
+The homepage partners strip (between the navbar and the hero) is hidden for
+now. Only the partner cards further down the page stay visible. The component
+stays in src/components/shared/partners-strip.tsx, so it can come back by
+rendering <PartnersStrip /> again in the homepage.
+
+REASON:
+Request by the team after the strip went to production.
+
+SCOPE:
+src/app/[region]/page.tsx.
+
+LEVEL:
+Project rule (homepage strip).
+
+DATE:
+2026-12-16
+```
