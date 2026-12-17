@@ -1377,9 +1377,9 @@ OPEN:
 Permission to show each brand as a partner. Bolt asks for authorisation and
 for a trademark notice next to its logo (bolt.eu/pt-pt/company/brand).
 RESOLVED (Luiz, 2026-12-17): the partner brands, including Repsol, BV Seguros
-and Bolt, authorised the use of their names. Still to check: the wording of
-Bolt's trademark notice, and official dark-background logos from Repsol and
-BV Seguros.
+and Bolt, authorised the use of their names. No Bolt trademark notice is
+needed (Luiz, 2026-12-17). Still to replace when sent: official
+dark-background logos from Repsol and BV Seguros.
 
 REASON:
 Approved mockup and team request: text names looked like a second menu.
@@ -1407,13 +1407,15 @@ list of TVDE operators of 2026-08-05 lists "Década Ousada Lda – 515127850".
 The Google listing "Década Ousada Açores" has the same address, Mon–Fri
 09:00–18:00.
 
-STILL OPEN (not found in public sources; the company must provide):
+TEAM ANSWERS (Luiz, 2026-12-17):
+- Branch addresses and hours (Leiria, Prior Velho, Vila Nova de Gaia): not
+  needed on the site.
+- Rent-a-car licence: not needed on the site.
+- Google listing: keep its phone 912 984 119. distanciaarrojada.pt was the
+  company's former name; nothing to change on this site.
+
+STILL OPEN:
 - Dispute-resolution (RAL) entity it joined (COMPANY.disputeResolutionEntity).
-- Addresses and hours of the Leiria, Prior Velho and Vila Nova de Gaia branches.
-- The rent-a-car licence: the company is not on the IMT rent-a-car list of
-  2026-09-30.
-- The Google listing shows phone 912 984 119 and the site distanciaarrojada.pt;
-  neither matches this site. The team should review the listing.
 
 SCOPE:
 src/domain/legal.
