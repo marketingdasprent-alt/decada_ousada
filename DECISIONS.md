@@ -1376,6 +1376,10 @@ LOGO SOURCES (2026-12-16):
 OPEN:
 Permission to show each brand as a partner. Bolt asks for authorisation and
 for a trademark notice next to its logo (bolt.eu/pt-pt/company/brand).
+RESOLVED (Luiz, 2026-12-17): the partner brands, including Repsol, BV Seguros
+and Bolt, authorised the use of their names. No Bolt trademark notice is
+needed (Luiz, 2026-12-17). Still to replace when sent: official
+dark-background logos from Repsol and BV Seguros.
 
 REASON:
 Approved mockup and team request: text names looked like a second menu.
@@ -1390,6 +1394,48 @@ Component exception (eyebrow), project rule (partner logos).
 DATE:
 2026-12-16
 ```
+
+```
+DECISION:
+Company identification in the footer from public registries.
+Firma: Década Ousada, Lda. NIF: 515127850. Sede: Rua do Mourato, 70 A,
+9600-224 Ribeira Grande (Açores).
+
+SOURCES (2026-12-17):
+eInforma and Iberinform company pages, nif.pt (valid check digit). The IMT
+list of TVDE operators of 2026-08-05 lists "Década Ousada Lda – 515127850".
+The Google listing "Década Ousada Açores" has the same address, Mon–Fri
+09:00–18:00.
+
+TEAM ANSWERS (Luiz, 2026-12-17):
+- Branch addresses and hours (Leiria, Prior Velho, Vila Nova de Gaia): not
+  needed on the site.
+- Rent-a-car licence: not needed on the site.
+- Google listing: keep its phone 912 984 119. distanciaarrojada.pt was the
+  company's former name; nothing to change on this site.
+
+STILL OPEN:
+- Dispute-resolution (RAL) entity it joined (COMPANY.disputeResolutionEntity).
+
+SCOPE:
+src/domain/legal.
+
+DATE:
+2026-12-17
+```
+
+---
+
+## Cloudflare migration test (2026-12-16)
+
+The separate `feat/cloudflare` working tree tests OpenNext on Workers.
+`@opennextjs/cloudflare` and `wrangler` provide the adapter and deployment
+tooling; Next.js and its ESLint configuration were updated to 16.5.2 for
+adapter compatibility. The test uses Cloudflare KV for incremental and tag
+cache and does not use R2. The requested Supabase bucket has not been wired
+to that cache and needs a separately validated implementation. This is not
+approval to switch production DNS or retire Vercel. See
+`docs/deploy-cloudflare.md` for test configuration and outstanding checks.
 
 ---
 

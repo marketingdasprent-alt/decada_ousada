@@ -85,3 +85,11 @@ guide in `node_modules/next/dist/docs/` before writing framework code.
 | What visual pattern should I avoid defaulting into? | `docs/anti-ai.md` |
 | How do I write copy/docs without AI writing tells? | `docs/content-style.md` |
 | What structural decisions were already made, and why? | `DECISIONS.md` |
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

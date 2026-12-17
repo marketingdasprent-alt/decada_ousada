@@ -1,0 +1,37 @@
+// Alojamento na Cloudflare Workers com o adaptador OpenNext (docs/deploy-cloudflare.md)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "decada-ousada",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    // Referência ao próprio Worker, usada pela cache do OpenNext (o nome tem de ser igual ao do Worker)
+    { "binding": "WORKER_SELF_REFERENCE", "service": "decada-ousada" }
+  ],
+  "kv_namespaces": [
+    // Cache de dados ("use cache": catálogo WeGest, Instagram) e respetivas tags (DECISIONS.md 2026-12-16)
+    { "binding": "NEXT_INC_CACHE_KV", "id": "1ec4d38fe5a744559ff83e6ed4710099" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "360a0ab136e242b1acb559ef051dfca5" }
+  ],
+  "images": {
+    // Otimização de imagens do next/image
+    "binding": "IMAGES"
+  },
+  // Domínios de produção (a Cloudflare cria os registos DNS). Só publicar depois de apagar os
+  // registos que apontavam para a Vercel (@, www, acores). O endereço workers.dev fica desligado.
+  "routes": [
+    { "pattern": "decadaousada.pt", "custom_domain": true },
+    { "pattern": "www.decadaousada.pt", "custom_domain": true },
+    { "pattern": "acores.decadaousada.pt", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  // Variáveis e segredos ficam no painel da Cloudflare: o deploy não os apaga
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

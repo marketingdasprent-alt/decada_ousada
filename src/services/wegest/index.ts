@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 
 import type { ApplicationForm, TvdeApplication } from "@/domain/application";
@@ -64,73 +64,71 @@ const PRODUCT_CODE: Record<ProductType, "RAC" | "TVDE"> = { rentacar: "RAC", tvd
 // ───────────────────────────── Catálogo (cacheável) ─────────────────────────────
 
 /**
- * O build não depende do WeGest. Uma exceção lançada dentro de "use cache" parte a
- * pré-renderização (o Next regista-a mesmo que seja apanhada fora), por isso a falha volta
- * como valor e fica em cache só com o perfil "seconds": abaixo de 5 min de expire, o Next
- * deixa essa parte fora do build e gera-a no pedido do visitante (dentro de Suspense).
- * No pedido, catalog() relança o WeGestError (attempt → ErrorState, ou error.tsx).
+ * Catálogo em unstable_cache (cache de dados do Next; na Cloudflare fica no KV), revisto
+ * a cada minuto e invalidado por etiqueta (webhook → revalidateTag). Uma falha do WeGest
+ * não fica em cache: o erro sobe (attempt → ErrorState, ou error.tsx) e o pedido seguinte
+ * tenta outra vez. A chave inclui o modo (mock/http) para não misturar dados.
+ * O build não depende do WeGest: se falhar na pré-renderização, connection() passa a página
+ * para o pedido do visitante em vez de partir o build; no pedido não faz nada e o erro sobe.
+ * Os dados passam por JSON: só valores simples (sem Date, Map, etc.).
  */
-type CatalogResult<T> = { ok: true; data: T } | { ok: false; code: WeGestError["code"]; message: string; status?: number };
+const CATALOG_REVALIDATE = 60;
 
-async function catalogResult<T>(load: () => Promise<T>): Promise<CatalogResult<T>> {
+/**
+ * Na pré-renderização, connection() lança o sinal do Next que passa a página para o pedido.
+ * Em generateStaticParams o Next recusa connection() com outro erro: aí ignora-se e sobe o
+ * WeGestError (lib/static-params gera essas páginas a pedido).
+ */
+async function toRequestTime() {
   try {
-    const data = await load();
-    cacheLife("minutes");
-    return { ok: true, data };
-  } catch (err) {
-    if (!(err instanceof WeGestError)) throw err;
-    cacheLife("seconds");
-    return { ok: false, code: err.code, message: err.message, status: err.status };
+    await connection();
+  } catch (e) {
+    if (e && typeof e === "object" && "digest" in e && e.digest === "DYNAMIC_SERVER_USAGE") throw e;
   }
 }
 
-async function catalog<T>(result: Promise<CatalogResult<T>>): Promise<T> {
-  const r = await result;
-  if (!r.ok) throw new WeGestError(r.code, r.message, r.status);
-  return r.data;
+function cachedCatalog<A extends unknown[], T>(name: string, tags: string[], load: (...args: A) => Promise<T>) {
+  return async (...args: A): Promise<T> => {
+    try {
+      return await unstable_cache(load, ["wegest", name, integrationMode()], { tags, revalidate: CATALOG_REVALIDATE })(...args);
+    } catch (err) {
+      if (err instanceof WeGestError) await toRequestTime();
+      throw err;
+    }
+  };
 }
+
+const cachedListLocations = cachedCatalog("locations", ["wegest:locations"], async (region: Region, product?: ProductType) => {
+  const raw = await transport().listLocations(REGION_CODE[region]);
+  const locations = raw.map(mapLocation);
+  return product ? locations.filter((l) => !l.products || l.products.includes(product)) : locations;
+});
 
 export async function listLocations(region: Region, product?: ProductType): Promise<Location[]> {
-  return catalog(cachedListLocations(region, product));
+  return cachedListLocations(region, product);
 }
 
-async function cachedListLocations(region: Region, product?: ProductType): Promise<CatalogResult<Location[]>> {
-  "use cache";
-  cacheTag("wegest:locations");
-  return catalogResult(async () => {
-    const raw = await transport().listLocations(REGION_CODE[region]);
-    const locations = raw.map(mapLocation);
-    return product ? locations.filter((l) => !l.products || l.products.includes(product)) : locations;
-  });
-}
+const cachedListCategories = cachedCatalog("categories", ["wegest:categories"], async () =>
+  (await transport().listCategories()).map(mapCategory),
+);
 
 export async function listCategories(): Promise<VehicleCategory[]> {
-  return catalog(cachedListCategories());
+  return cachedListCategories();
 }
 
-async function cachedListCategories(): Promise<CatalogResult<VehicleCategory[]>> {
-  "use cache";
-  cacheTag("wegest:categories");
-  return catalogResult(async () => (await transport().listCategories()).map(mapCategory));
-}
+const cachedListVehicles = cachedCatalog("vehicles", ["wegest:vehicles"], async (region: Region, product?: ProductType) => {
+  const t = transport();
+  const regionCode = REGION_CODE[region];
+  const [raw, categories, locations] = await Promise.all([
+    t.listVehicles({ regionCode, product: product ? PRODUCT_CODE[product] : undefined }),
+    t.listCategories(),
+    t.listLocations(regionCode),
+  ]);
+  return raw.map((v) => mapVehicle(v, { categories, locations }));
+});
 
 export async function listVehicles(region: Region, product?: ProductType): Promise<Vehicle[]> {
-  return catalog(cachedListVehicles(region, product));
-}
-
-async function cachedListVehicles(region: Region, product?: ProductType): Promise<CatalogResult<Vehicle[]>> {
-  "use cache";
-  cacheTag("wegest:vehicles");
-  return catalogResult(async () => {
-    const t = transport();
-    const regionCode = REGION_CODE[region];
-    const [raw, categories, locations] = await Promise.all([
-      t.listVehicles({ regionCode, product: product ? PRODUCT_CODE[product] : undefined }),
-      t.listCategories(),
-      t.listLocations(regionCode),
-    ]);
-    return raw.map((v) => mapVehicle(v, { categories, locations }));
-  });
+  return cachedListVehicles(region, product);
 }
 
 export async function getVehicleBySlug(region: Region, slug: string): Promise<Vehicle | null> {
@@ -143,22 +141,20 @@ export async function getVehicleById(region: Region, id: string): Promise<Vehicl
   return all.find((v) => v.id === id) ?? null;
 }
 
+const cachedListExtras = cachedCatalog("extras", ["wegest:extras"], async (region: Region) =>
+  (await transport().listExtras({ regionCode: REGION_CODE[region] })).map(mapExtra),
+);
+
 export async function listExtras(region: Region): Promise<Extra[]> {
-  return catalog(cachedListExtras(region));
+  return cachedListExtras(region);
 }
 
-async function cachedListExtras(region: Region): Promise<CatalogResult<Extra[]>> {
-  "use cache";
-  return catalogResult(async () => (await transport().listExtras({ regionCode: REGION_CODE[region] })).map(mapExtra));
-}
+const cachedListCoverages = cachedCatalog("coverages", ["wegest:coverages"], async (region: Region) =>
+  (await transport().listCoverages({ regionCode: REGION_CODE[region] })).map(mapCoverage),
+);
 
 export async function listCoverages(region: Region): Promise<Coverage[]> {
-  return catalog(cachedListCoverages(region));
-}
-
-async function cachedListCoverages(region: Region): Promise<CatalogResult<Coverage[]>> {
-  "use cache";
-  return catalogResult(async () => (await transport().listCoverages({ regionCode: REGION_CODE[region] })).map(mapCoverage));
+  return cachedListCoverages(region);
 }
 
 /** "Desde X €/semana" para a homepage: calculado sobre ofertas devolvidas pela API. */

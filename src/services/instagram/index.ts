@@ -1,6 +1,6 @@
 import "server-only";
 
-import { cacheLife, cacheTag } from "next/cache";
+import { unstable_cache } from "next/cache";
 
 import type { InstagramPost } from "@/domain/social";
 
@@ -70,13 +70,13 @@ async function readJson(url: URL): Promise<unknown> {
 }
 
 /**
- * Últimas publicações do Instagram, revistas a cada minuto (perfil `minutes`). Devolve null
- * sem fonte configurada ou se a fonte falhar: a página mostra só a ligação ao perfil.
+ * Últimas publicações do Instagram, revistas a cada minuto (unstable_cache, etiqueta
+ * "instagram"). Devolve null sem fonte configurada ou se a fonte falhar: a página mostra só
+ * a ligação ao perfil.
  */
-export async function getInstagramPosts(): Promise<InstagramPost[] | null> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("instagram");
+export const getInstagramPosts = unstable_cache(loadInstagramPosts, ["instagram"], { tags: ["instagram"], revalidate: 60 });
+
+async function loadInstagramPosts(): Promise<InstagramPost[] | null> {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
   const feedUrl = process.env.INSTAGRAM_FEED_URL;
   try {
