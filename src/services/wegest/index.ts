@@ -74,12 +74,25 @@ const PRODUCT_CODE: Record<ProductType, "RAC" | "TVDE"> = { rentacar: "RAC", tvd
  */
 const CATALOG_REVALIDATE = 60;
 
+/**
+ * Na pré-renderização, connection() lança o sinal do Next que passa a página para o pedido.
+ * Em generateStaticParams o Next recusa connection() com outro erro: aí ignora-se e sobe o
+ * WeGestError (lib/static-params gera essas páginas a pedido).
+ */
+async function toRequestTime() {
+  try {
+    await connection();
+  } catch (e) {
+    if (e && typeof e === "object" && "digest" in e && e.digest === "DYNAMIC_SERVER_USAGE") throw e;
+  }
+}
+
 function cachedCatalog<A extends unknown[], T>(name: string, tags: string[], load: (...args: A) => Promise<T>) {
   return async (...args: A): Promise<T> => {
     try {
       return await unstable_cache(load, ["wegest", name, integrationMode()], { tags, revalidate: CATALOG_REVALIDATE })(...args);
     } catch (err) {
-      if (err instanceof WeGestError) await connection();
+      if (err instanceof WeGestError) await toRequestTime();
       throw err;
     }
   };
