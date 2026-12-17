@@ -160,6 +160,10 @@ function applicationError(error: unknown, context: Context, draft?: AccountAppli
   // CONTA_INVALIDA nestas rotas: "a conta já não existe" (openapi). Não se afirma que é de cliente.
   if (code === "CONTA_INVALIDA") return fail("unauthorized", "O WeGest não aceitou esta conta para a candidatura TVDE.", 403);
   if (code === "CANDIDATURA_NAO_EDITAVEL") return fail("conflict", "A candidatura já foi submetida e já não pode ser alterada.", 409);
+  // Ao guardar um NIF que já está noutra candidatura, o WeGest responde CANDIDATURA_EXISTENTE (visto em produção, 2026-12-17)
+  if (code === "CANDIDATURA_EXISTENTE" && context === "save" && draft?.nif) {
+    return fail("validation", "Verifique os campos assinalados.", 422, { fieldErrors: { nif: "Este NIF já está noutra candidatura. Se é o seu, contacte-nos pelo Suporte." } });
+  }
   if (code === "CANDIDATURA_EXISTENTE") return fail("conflict", CODE_MESSAGE.CANDIDATURA_EXISTENTE, 409, { reason: "application_exists" });
   if (code === "CANDIDATURA_INCOMPLETA") return fail("validation", "Ainda falta preencher ou enviar alguma coisa. Veja a lista do que falta.", 422);
   if (error.status === 404 && context === "upload") return fail("not_found", "Guarde primeiro os dados pessoais para poder enviar documentos.", 404);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ChangePasswordForm } from "@/components/account/auth-forms";
+import { WegestChangePasswordForm } from "@/components/account/driver-auth-forms";
 import { Card, Skeleton } from "@/components/shared/ui";
 import { requireSession } from "@/lib/guard";
 
@@ -23,7 +24,8 @@ async function Security() {
   return (
     <Card className="mt-6 p-5 sm:p-6">
       <p className="mb-6 text-body-small text-copy-secondary">Conta: <strong className="text-copy">{session.user.email}</strong></p>
-      <ChangePasswordForm />
+      {/* Conta WeGest (motorista ou cliente): a password é do WeGest, não do site */}
+      {session.user.authProviderId.startsWith("local:") ? <ChangePasswordForm /> : <WegestChangePasswordForm />}
     </Card>
   );
 }

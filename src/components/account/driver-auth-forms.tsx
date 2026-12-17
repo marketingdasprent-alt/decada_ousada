@@ -197,6 +197,9 @@ function linkErrorInUrl(): boolean {
   return params.has("error") || params.has("error_code");
 }
 
+/** Uma só troca do token_hash por página (o link só funciona uma vez, mesmo que o efeito corra duas). */
+let recoveryCheck: Promise<boolean> | null = null;
+
 /** /nova-password: o link do email chega com uma sessão de recuperação. */
 export function NewPasswordForm() {
   const uid = useId();
@@ -213,6 +216,20 @@ export function NewPasswordForm() {
       return () => window.clearTimeout(t);
     }
     const auth = driverAuth().auth;
+    // O email do WeGest traz ?token_hash=…&type=recovery, que o supabase-js não lê sozinho: troca-se aqui
+    const query = new URLSearchParams(window.location.search);
+    const tokenHash = query.get("token_hash");
+    if (tokenHash && query.get("type") === "recovery") {
+      let alive = true;
+      recoveryCheck ??= auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(
+        ({ data, error }) => !error && Boolean(data.session),
+        () => false,
+      );
+      recoveryCheck.then((ok) => alive && setStage(ok ? "ready" : "invalid"));
+      return () => {
+        alive = false;
+      };
+    }
     const { data } = auth.onAuthStateChange((event, session) => {
       if (event === "PASSWORD_RECOVERY" || (fromLink && session)) setStage("ready");
     });
@@ -315,5 +332,71 @@ export function DriverConfirmation() {
       </Notice>
       <DriverLoginForm />
     </div>
+  );
+}
+
+/**
+ * /minha-conta/seguranca numa conta WeGest: a password vive no Supabase Auth do WeGest, não no
+ * site. Muda-a com a sessão do browser; sem ela (outro browser, sessão expirada), pede o link por email.
+ */
+export function WegestChangePasswordForm() {
+  const uid = useId();
+  const [stage, setStage] = useState<"checking" | "ready" | "no-session" | "done">("checking");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldError, setFieldError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    driverAuth()
+      .auth.getSession()
+      .then(({ data }) => alive && setStage(data.session ? "ready" : "no-session"))
+      .catch(() => alive && setStage("no-session"));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const password = String(data.get("password") ?? "");
+    const weak = driverPasswordError(password) ?? (password !== String(data.get("confirm") ?? "") ? "As passwords não coincidem." : null);
+    setFieldError(weak);
+    if (weak) return;
+    setPending(true);
+    setError(null);
+    const { error: authError } = await driverAuth().auth.updateUser({ password });
+    setPending(false);
+    if (authError) {
+      setError(driverAuthMessage(authError));
+      return;
+    }
+    form.reset();
+    setStage("done");
+  }
+
+  if (stage === "checking") return <Skeleton className="h-56" />;
+  if (stage === "no-session") {
+    return (
+      <div className="max-w-md space-y-5">
+        <Notice tone="info">Por segurança, para mudar a password neste browser peça um link por email.</Notice>
+        <ButtonLink href="/recuperar-password">Receber link por email</ButtonLink>
+      </div>
+    );
+  }
+  return (
+    <form onSubmit={submit} method="post" className="max-w-md space-y-5" noValidate>
+      <Field label="Nova password" htmlFor={`${uid}-password`} required help="Mínimo 8 caracteres, com letras e números." error={fieldError ?? undefined}>
+        <PasswordInput id={`${uid}-password`} name="password" autoComplete="new-password" required aria-invalid={fieldError ? true : undefined} />
+      </Field>
+      <Field label="Confirmar nova password" htmlFor={`${uid}-confirm`} required>
+        <PasswordInput id={`${uid}-confirm`} name="confirm" autoComplete="new-password" required />
+      </Field>
+      {error && <Notice tone="danger">{error}</Notice>}
+      {stage === "done" && <Notice tone="ok">Password alterada.</Notice>}
+      <Button type="submit" loading={pending}>Alterar password</Button>
+    </form>
   );
 }
