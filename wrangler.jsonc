@@ -22,6 +22,15 @@
     // Otimização de imagens do next/image
     "binding": "IMAGES"
   },
+  // Domínios de produção (a Cloudflare cria os registos DNS). Só publicar depois de apagar os
+  // registos que apontavam para a Vercel (@, www, acores). O endereço workers.dev fica desligado.
+  "routes": [
+    { "pattern": "decadaousada.pt", "custom_domain": true },
+    { "pattern": "www.decadaousada.pt", "custom_domain": true },
+    { "pattern": "acores.decadaousada.pt", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
   // Variáveis e segredos ficam no painel da Cloudflare: o deploy não os apaga
   "keep_vars": true,
   "observability": { "enabled": true }

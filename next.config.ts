@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.fbcdn.net" },
     ],
   },
+  async redirects() {
+    // Domínio sem www → www (na Vercel era uma definição do domínio; na Cloudflare fica aqui)
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "decadaousada.pt" }],
+        destination: "https://www.decadaousada.pt/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {
