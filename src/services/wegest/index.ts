@@ -32,7 +32,7 @@ import {
 } from "./mappers";
 import { mockTransport } from "./mock/transport";
 import type { WeGestTransport } from "./transport";
-import { REGION_CODE } from "./types";
+import { REGION_CODE, WeGestError } from "./types";
 
 export { WeGestError } from "./types";
 
@@ -68,13 +68,21 @@ const PRODUCT_CODE: Record<ProductType, "RAC" | "TVDE"> = { rentacar: "RAC", tvd
  * a cada minuto e invalidado por etiqueta (webhook → revalidateTag). Uma falha do WeGest
  * não fica em cache: o erro sobe (attempt → ErrorState, ou error.tsx) e o pedido seguinte
  * tenta outra vez. A chave inclui o modo (mock/http) para não misturar dados.
+ * O build não depende do WeGest: se falhar na pré-renderização, connection() passa a página
+ * para o pedido do visitante em vez de partir o build; no pedido não faz nada e o erro sobe.
  * Os dados passam por JSON: só valores simples (sem Date, Map, etc.).
  */
 const CATALOG_REVALIDATE = 60;
 
 function cachedCatalog<A extends unknown[], T>(name: string, tags: string[], load: (...args: A) => Promise<T>) {
-  return (...args: A): Promise<T> =>
-    unstable_cache(load, ["wegest", name, integrationMode()], { tags, revalidate: CATALOG_REVALIDATE })(...args);
+  return async (...args: A): Promise<T> => {
+    try {
+      return await unstable_cache(load, ["wegest", name, integrationMode()], { tags, revalidate: CATALOG_REVALIDATE })(...args);
+    } catch (err) {
+      if (err instanceof WeGestError) await connection();
+      throw err;
+    }
+  };
 }
 
 const cachedListLocations = cachedCatalog("locations", ["wegest:locations"], async (region: Region, product?: ProductType) => {
