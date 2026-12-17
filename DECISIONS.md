@@ -1376,6 +1376,10 @@ LOGO SOURCES (2026-12-16):
 OPEN:
 Permission to show each brand as a partner. Bolt asks for authorisation and
 for a trademark notice next to its logo (bolt.eu/pt-pt/company/brand).
+RESOLVED (Luiz, 2026-12-17): the partner brands, including Repsol, BV Seguros
+and Bolt, authorised the use of their names. Still to check: the wording of
+Bolt's trademark notice, and official dark-background logos from Repsol and
+BV Seguros.
 
 REASON:
 Approved mockup and team request: text names looked like a second menu.
@@ -1390,6 +1394,35 @@ Component exception (eyebrow), project rule (partner logos).
 DATE:
 2026-12-16
 ```
+
+```
+DECISION:
+Company identification in the footer from public registries.
+Firma: Década Ousada, Lda. NIF: 515127850. Sede: Rua do Mourato, 70 A,
+9600-224 Ribeira Grande (Açores).
+
+SOURCES (2026-12-17):
+eInforma and Iberinform company pages, nif.pt (valid check digit). The IMT
+list of TVDE operators of 2026-08-05 lists "Década Ousada Lda – 515127850".
+The Google listing "Década Ousada Açores" has the same address, Mon–Fri
+09:00–18:00.
+
+STILL OPEN (not found in public sources; the company must provide):
+- Dispute-resolution (RAL) entity it joined (COMPANY.disputeResolutionEntity).
+- Addresses and hours of the Leiria, Prior Velho and Vila Nova de Gaia branches.
+- The rent-a-car licence: the company is not on the IMT rent-a-car list of
+  2026-09-30.
+- The Google listing shows phone 912 984 119 and the site distanciaarrojada.pt;
+  neither matches this site. The team should review the listing.
+
+SCOPE:
+src/domain/legal.
+
+DATE:
+2026-12-17
+```
+
+---
 
 ## Cloudflare migration test (2026-12-16)
 

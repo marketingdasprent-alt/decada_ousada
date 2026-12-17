@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { connection } from "next/server";
 
 import { REGIONS, type Region } from "@/domain/region";
 import { getOffer } from "@/domain/vehicle";
@@ -12,20 +11,21 @@ const BASE: Record<Region, string> = {
 };
 
 /**
- * Locais e viaturas da região. Se o WeGest não responder no build, connection() passa o sitemap
- * para o pedido em vez de falhar o deploy; se continuar sem resposta no pedido, o sitemap sai só
- * com as páginas fixas.
+ * Locais e viaturas da região (catálogo em cache, ver services/wegest). Se o WeGest não
+ * responder, o sitemap sai só com as páginas fixas.
  */
 async function catalog(region: Region) {
   try {
     return await Promise.all([listLocations(region), listVehicles(region)]);
   } catch (err) {
     if (!(err instanceof WeGestError)) throw err;
-    await connection();
     console.warn(`[wegest] sitemap sem catálogo (${err.code}): só as páginas fixas.`);
     return [[], []] as const;
   }
 }
+
+/** Gerado em cada pedido: sem build dependente do WeGest nem revalidação em segundo plano. */
+export const dynamic = "force-dynamic";
 
 /** Sitemap dos dois domínios regionais (doc §109). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

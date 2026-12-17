@@ -16,13 +16,18 @@ Não alterar DNS nem desligar a Vercel nesta fase.
 
 O cache usa Cloudflare KV (decisão de 2026-12-16: R2 só se for preciso mais tarde).
 
-### Bloqueio: Cache Components (2026-12-16)
+### Cache Components retirado (caminho B, 2026-12-17)
 
-O site usa `cacheComponents: true` (`"use cache"`, PPR). O `@opennextjs/cloudflare` 1.21.1 ainda não suporta isto; o suporte está no PR #1318 do OpenNext, por integrar. Sintomas no Worker de teste (`wrangler tail`):
+O `@opennextjs/cloudflare` 1.21.1 não suporta `cacheComponents` (suporte no PR #1318 do OpenNext, por integrar). Com ele ligado, o Worker dava `Failed to parse postponed state … RangeError ERR_OUT_OF_RANGE` (erro React 419 no navegador) e revalidações `HEAD` canceladas por "code had hung".
 
-- `Failed to parse postponed state … RangeError ERR_OUT_OF_RANGE`: o Next pede ao `inflateSync` um limite de 500 MiB e o workerd aceita no máximo 128 MiB. A página perde o estado pré-renderizado e o navegador mostra o erro React 419. `experimental.disableResumeDataCacheCompression` não resolveu.
-- Cada visita dispara uma revalidação `HEAD /mainland/...` pelo `WORKER_SELF_REFERENCE` que o runtime cancela por "code had hung".
+Por isso o projeto deixou de usar `cacheComponents` e `partialPrefetching`:
 
-As páginas abrem (200), mas não é estável o suficiente para produção. Caminhos: esperar o PR #1318 sair numa versão; testar a pré-versão do PR (experimental); ou retirar `cacheComponents` do projeto (refatoração em ~39 ficheiros com `"use cache"`, `cacheLife`, `cacheTag`, `connection()`).
+- Catálogo WeGest (locais, categorias, viaturas, extras, coberturas) e Instagram em `unstable_cache`, revistos a cada 60 s e com as etiquetas `wegest:*` e `instagram` (o webhook continua a usar `revalidateTag("wegest:vehicles")`). Na Cloudflare esta cache fica no KV.
+- Uma falha do WeGest não fica em cache: o erro sobe e o pedido seguinte tenta de novo.
+- As páginas são geradas em cada pedido (o cabeçalho lê a sessão); o sitemap também (`dynamic = "force-dynamic"`). Não há revalidações em segundo plano.
 
-Formulários, WeGest, pagamentos e Turnstile ainda não foram validados com segredos de produção.
+Quando o OpenNext suportar Cache Components, pode voltar-se a ligá-lo; não é preciso.
+
+## Variáveis
+
+As 14 variáveis de Production da Vercel estão no Worker: 9 como Secrets e 5 `NEXT_PUBLIC_*` incorporadas no build. O build local precisa delas no ambiente (as `NEXT_PUBLIC_*` e as do servidor, porque o build lê o catálogo). Com o Workers Builds, ficam nas Build variables.
