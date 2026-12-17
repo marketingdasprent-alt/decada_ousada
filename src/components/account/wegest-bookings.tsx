@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import type { BookingStatus } from "@/domain/booking";
 import type { AccountBooking } from "@/domain/customer/account";
 import { formatMoney } from "@/domain/pricing";
-import { REGION_CONFIG, type Region } from "@/domain/region";
+import type { Region } from "@/domain/region";
+import { RENTACAR_CONTACT } from "@/domain/rentacar/contact";
 import { accountFetch } from "@/lib/account-fetch";
 import { cn } from "@/lib/cn";
 import { formatDateTime, fromApiDateTime } from "@/lib/dates";
@@ -181,7 +182,8 @@ const useBooking = (state: State, codigo: string) => state.bookings?.find((r) =>
 export function WeGestBookingDetail({ region, codigo }: { region: Region; codigo: string }) {
   const state = useAccountBookings();
   const booking = useBooking(state, codigo);
-  const contact = REGION_CONFIG[region].contact;
+  // Reserva Rent a Car: contacto do Rent a Car (o da região é o de motoristas TVDE)
+  const contact = RENTACAR_CONTACT;
   const back = (
     <Link href="/minha-conta/reservas" className="inline-flex items-center gap-1.5 text-body-small font-medium text-copy-secondary hover:text-copy max-md:min-h-(--layout-tap)">
       <ArrowLeft className="size-4" aria-hidden /> As minhas reservas

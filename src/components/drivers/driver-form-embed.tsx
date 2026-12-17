@@ -8,7 +8,8 @@ import { buttonClass } from "../shared/ui";
 
 import { ModeSwitch, useModeFromHash } from "./mode-switch";
 
-const WEGEST_ORIGIN = "https://www.wegest.pt";
+/** O WeGest passou a servir os formulários em wegest.pt (sem www): aceita as duas origens. */
+const WEGEST_ORIGINS = new Set(["https://www.wegest.pt", "https://wegest.pt"]);
 /** Sem a primeira mensagem de altura neste tempo, o WeGest não deixou incorporar: mostra a alternativa. */
 const LOAD_TIMEOUT_MS = 8000;
 
@@ -41,7 +42,7 @@ export function DriverFormEmbed({ initialMode = "aluguer", inDialog = false }: {
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.origin !== WEGEST_ORIGIN || event.source !== frame.current?.contentWindow) return;
+      if (!WEGEST_ORIGINS.has(event.origin) || event.source !== frame.current?.contentWindow) return;
       const data = (event.data ?? {}) as { tipo?: unknown; altura?: unknown };
       if (data.tipo !== "wegest-formulario:altura" || typeof data.altura !== "number") return;
       setHeight(Math.ceil(data.altura));

@@ -65,14 +65,16 @@ const PRODUCT_CODE: Record<ProductType, "RAC" | "TVDE"> = { rentacar: "RAC", tvd
 
 /**
  * Catálogo em unstable_cache (cache de dados do Next; na Cloudflare fica no KV), revisto
- * a cada minuto e invalidado por etiqueta (webhook → revalidateTag). Uma falha do WeGest
+ * a cada 5 minutos e invalidado por etiqueta (webhook → revalidateTag). Uma falha do WeGest
  * não fica em cache: o erro sobe (attempt → ErrorState, ou error.tsx) e o pedido seguinte
  * tenta outra vez. A chave inclui o modo (mock/http) para não misturar dados.
  * O build não depende do WeGest: se falhar na pré-renderização, connection() passa a página
  * para o pedido do visitante em vez de partir o build; no pedido não faz nada e o erro sobe.
  * Os dados passam por JSON: só valores simples (sem Date, Map, etc.).
  */
-const CATALOG_REVALIDATE = 60;
+// 5 min, o máximo que a API permite: na Cloudflare cada instância nova pede o catálogo inteiro
+// (cerca de 55 pedidos) e a 60 s o limite de 120 pedidos/min por chave chegou a ser excedido (429, 2026-12-17)
+const CATALOG_REVALIDATE = 300;
 
 /**
  * Na pré-renderização, connection() lança o sinal do Next que passa a página para o pedido.
