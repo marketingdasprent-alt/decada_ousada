@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
+import { cache } from "react";
 
 import type { ApplicationForm, TvdeApplication } from "@/domain/application";
 import type { Availability } from "@/domain/availability";
@@ -133,10 +134,11 @@ export async function listVehicles(region: Region, product?: ProductType): Promi
   return cachedListVehicles(region, product);
 }
 
-export async function getVehicleBySlug(region: Region, slug: string): Promise<Vehicle | null> {
+// Metadata and page share one catalogue lookup per render, including a cold cache.
+export const getVehicleBySlug = cache(async function getVehicleBySlug(region: Region, slug: string): Promise<Vehicle | null> {
   const all = await listVehicles(region);
   return all.find((v) => v.slug === slug) ?? null;
-}
+});
 
 export async function getVehicleById(region: Region, id: string): Promise<Vehicle | null> {
   const all = await listVehicles(region);
