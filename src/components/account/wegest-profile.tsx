@@ -37,6 +37,14 @@ export function WeGestProfile() {
   if (!account) return <div role="status" aria-label="A carregar os seus dados"><Skeleton className="h-64" /></div>;
 
   const contact = <Link href="/contactos" className="font-semibold underline underline-offset-2">contacte a equipa</Link>;
+  if (!account.cliente && (account.tipo === "motorista" || account.motorista)) {
+    return (
+      <Notice tone="info" title="Conta de motorista">
+        <p>{account.email}</p>
+        <ButtonLink href="/tvde/minha-conta/candidaturas" size="sm" className="mt-3">Consultar candidatura TVDE</ButtonLink>
+      </Notice>
+    );
+  }
   if (!account.cliente) {
     return (
       <Notice tone="info" title="A ficha de cliente ainda não está ligada à conta">

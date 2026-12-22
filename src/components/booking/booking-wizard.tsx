@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { rentalDays } from "@/lib/dates";
 import { driverAuthEnabled } from "@/lib/driver-account";
 import { apiFetch } from "@/lib/fetcher";
+import { validBirthDate } from "@/lib/registration";
 import { checkoutDraftQuery } from "@/lib/search";
 import { customerSchema, type CustomerFormValues } from "@/lib/validation";
 
@@ -108,7 +109,25 @@ export function BookingWizard({
     idempotencyKey.current = crypto.randomUUID();
   }, []);
 
-  // Conta WeGest: telefone e NIF da ficha (GET /conta) preenchem só os campos vazios; a pessoa pode corrigi-los
+  // A data vem do registo e serve apenas para preencher o campo editável.
+  const email = customer?.email;
+  useEffect(() => {
+    if (!loggedIn || !email || !driverAuthEnabled()) return;
+    let active = true;
+    import("@/lib/driver-auth-client")
+      .then(({ driverAuth }) => driverAuth().auth.getSession())
+      .then(({ data }) => {
+        const user = data.session?.user;
+        const birthDate: unknown = user?.user_metadata?.data_nascimento;
+        if (!active || user?.email?.toLowerCase() !== email.toLowerCase()) return;
+        if (typeof birthDate === "string" && validBirthDate(birthDate)) {
+          setForm((f) => f.birthDate ? f : { ...f, birthDate });
+        }
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, [loggedIn, email]);
+
   useEffect(() => {
     if (!loggedIn || !driverAuthEnabled()) return;
     let active = true;

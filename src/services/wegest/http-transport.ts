@@ -163,7 +163,7 @@ function toQuote(c: ApiCotacao, id: string): WgQuote {
     quote_id: id,
     lines: c.linhas.map((l, i) => ({
       code: `${l.tipo}-${i}`,
-      description: l.quantidade && l.quantidade > 1 ? `${l.descricao} (×${l.quantidade})` : l.descricao,
+      description: l.tipo !== "aluguer" && l.quantidade && l.quantidade > 1 ? `${l.descricao} (×${l.quantidade})` : l.descricao,
       amount: l.total.com_iva,
       type: LINE_TYPE[l.tipo] ?? "BASE",
     })),
